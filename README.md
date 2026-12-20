@@ -1,90 +1,95 @@
 # OpenBuds Control
 
-A lightweight, **offline-only**, open-source Android companion app for compatible Bluetooth earbuds and headphones (written in pure Java using native Android Views).
+**简体中文** | [English](README.en.md)
 
-Repository / 仓库：**https://github.com/cjcxj/openbuds-control**
+轻量、纯本地的 Android 开源蓝牙耳机控制工具，使用 Java 和 Android 原生 View 实现，适用于兼容的无线耳机与头戴式耳机。
 
-**No `INTERNET` permission. No vendor SDKs. No official product renders. No tracking.**
+**零网络权限 · 无厂商 SDK · 自绘矢量示意图 · 无跟踪统计**
 
-| Device / 设备 | About / 关于 |
+仓库：**https://github.com/cjcxj/openbuds-control**
+
+> **非官方声明**
+>
+> 本项目是采用 [MIT License](LICENSE) 的非官方开源互操作工具，与任何耳机厂商或品牌方（包括籁特易耳 / Lightyear / ROSESELSA）无隶属、合作或授权关系，也不代表厂商背书。品牌与型号名称仅用于说明兼容设备。
+
+## 界面预览
+
+| 设备首页 | 我的 / 关于 |
 |---|---|
-| ![Device page](docs/screen-open-home.png) | ![About page](docs/screen-open-me.png) |
+| ![设备首页](docs/screen-open-home.png) | ![我的与关于](docs/screen-open-me.png) |
 
-[Model gallery](docs/screen-open-gallery.png) · [Model detail](docs/screen-open-detail.png)
+[型号图鉴](docs/screen-open-gallery.png) · [型号详情](docs/screen-open-detail.png)
 
-> **Disclaimer / 非官方声明**
->
-> This is an **unofficial, community-driven interoperability project** licensed under the [MIT License](LICENSE).
-> It is **not affiliated with, endorsed by, or authorized by** any audio hardware manufacturer or brand (including Lightyear / ROSESELSA). All brand and model names are used solely to identify compatible devices.
->
-> 本项目为基于 [MIT License](LICENSE) 开源的**非官方第三方蓝牙耳机控制工具**，与任何耳机厂商或品牌方（包括籁特易耳 / Lightyear / ROSESELSA）均无隶属、合作或授权关系。文中提及的品牌与型号名称仅用于说明兼容设备。
+## 功能特性
 
----
+- **纯本地运行**：不声明 `android.permission.INTERNET`，没有云账号、广告 SDK、统计分析或自动崩溃上传。
+- **单耳直控**：应用允许仅连接一只耳机时发送降噪、通透、抗风噪、EQ 和编码切换命令。实际是否生效仍取决于耳机固件，编码切换可能被拒绝。
+- **自动连接与链路回退**：优先选择已连接的音频设备，按型号支持 BLE 和经典蓝牙 SPP，并在本机保存最近连接记录。
+- **触控与耳机设置**：按型号提供左右耳手势、降噪轮换、提示音、耳机语音语言、入耳检测、游戏模式及查找耳机；支持本机昵称和配色选择。
+- **本地声景**：七种程序合成声音（雨、海浪、溪流、风、鸟鸣、炉火、白噪声），支持收藏、队列编辑、混音、睡眠定时和系统文件选择器导入。
+- **录音与文件管理**：手机麦克风录制 AAC/M4A；接收兼容耳机主动推送的 V2 Opus 录音，封装 Ogg Opus 并转换 WAV；支持本地导入、播放、导出和删除。
+- **原创示意图**：通过 Canvas 绘制入耳式、半入耳式、耳夹式、耳挂式和头戴式通用轮廓，不使用官方产品渲染图。
+- **主题与语言**：持久化深色模式，提供简体中文、繁体中文、英语、日语、韩语五种界面语言。
 
-## Features / 功能特性
+## 兼容范围与限制
 
-- **Zero Network / 零联网**: `android.permission.INTERNET` is completely removed. All features run strictly on-device.
-- **Direct Single-Ear Control / 单耳直控**: Control ANC, transparency, wind-noise reduction, EQ presets, and codec selection even when only one earbud is connected (hardware may still reject specific changes such as codec switching with `ACK 04`).
-- **Auto-Connect & Fallback / 自动连接与链路回退**: Prefers connected audio profile devices, supports BLE and Classic Bluetooth SPP (where supported by hardware), and remembers recent devices locally.
-- **Touch & Preferences / 触控与个性化**: Per-ear gesture mapping, ANC cycle order, prompt tone level, headset voice language, in-ear detection, game mode, find-my-earbuds, local nickname, and color swatch selection.
-- **Local Soundscapes / 本地声景**: 7 procedurally synthesized ambient sounds (rain, surf, stream, wind, birds, fire, white noise), favorites, queue editing, mixing, sleep timer, and local audio import (SAF).
-- **Local Recording / 本地录音**: Phone microphone recording (AAC/M4A), plus receiving device-pushed V2 Opus recordings (Ogg Opus packaging + WAV conversion) with local import, playback, export, and deletion.
-- **Original Vector Art / 自绘矢量示意图**: Replaces all vendor product images with lightweight Canvas-drawn silhouettes (in-ear, semi-in-ear, clip, ear-hook, over-ear) and color swatches.
-- **UI & Languages / 界面与多语言**: Persistent Dark Mode and 5 UI languages (简体中文, 繁體中文, English, 日本語, 한국어).
+| 协议 | 控制链路 |
+|---|---|
+| F8 | BLE |
+| RS Common | BLE |
+| ZT | BLE / SPP |
+| RS Common V2 | BLE / SPP |
 
----
+功能按具体型号显示，协议族匹配不代表所有设备或固件都支持同样的控制。
 
-## Compatibility / 兼容协议与已知限制
+- 不包含固件下载或 OTA 刷写，请使用厂商官方 App 升级耳机固件。
+- 部分耳机单耳切换 AAC/SBC、LDAC、LHDC 时可能返回 `ACK 04`；该码的准确厂商定义尚未确认，可能需要双耳在线才能切换。双耳切换后单耳继续使用与单耳发起切换是不同操作。
+- 未实现主动拉取或删除耳机端保存的录音。
+- 并非所有列出的型号都完成了同等程度的实机验证；部分提示，尤其关于页的新文案，在非中文语言下仍可能保留中文。
 
-Supported protocols: **F8** (BLE), **RS Common** (BLE), **ZT** (BLE / SPP), and **RS Common V2** (BLE / SPP).
+详见[验证记录](docs/VALIDATION.md)与[官方旧版音频切换调查](docs/AUDIO_SWITCH.md)。
 
-Known limitations:
-- Firmware updates / OTA flashing are intentionally excluded; please use the official vendor app for firmware upgrades.
-- On some models, switching audio codecs (AAC/SBC, LDAC, LHDC) with only one earbud connected may return `ACK 04` from the headset firmware.
-- Remote active pull and deletion of headset-stored recordings are not implemented.
-- Model-dependent controls are not equally verified on every listed device. Some messages, especially newly added About-page text, may remain Chinese in other UI languages. See [validation](docs/VALIDATION.md) and [audio-switch investigation](docs/AUDIO_SWITCH.md).
+应用名为 **OpenBuds Control**。包名沿用 `com.lightyear.nativecontrol`，以兼容已有安装；它与官方 App 使用不同包名。
 
-The app package remains `com.lightyear.nativecontrol` for compatibility with existing installations. The launcher name is **OpenBuds Control**, not the vendor's official app name.
+## 使用方法
 
----
+1. 在 Android 系统蓝牙设置中配对并连接兼容耳机。
+2. 打开应用，按提示授予蓝牙 / 附近设备权限。Android 8–11 的 BLE 搜索还需要定位权限。
+3. 默认启用自动连接；若未连上，从设备页的加号进入连接页，选择已配对设备或扫描设备。
+4. 在设备页切换模式、编码与音效，在设置页调整触控等功能。以耳机状态回报确认结果；手动断开会取消自动重连。
+5. 本地声景和已有录音不要求连接耳机；只有启动手机录音时才需要麦克风权限。
 
-## Build & Test / 本地构建与测试
+测试控制时，先断开其他占用耳机控制通道的 App。
 
-Requirements:
-- JDK 21 recommended (Java source targets `--release 11`)
-- Android SDK 35 & Build Tools 36.1.0
-- Python 3 (for APK packaging helper)
+## 构建与测试
 
-Set `JAVA_HOME` to your JDK directory and `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to your Android SDK directory. Add Python to PATH. `build.ps1` also accepts `-SdkRoot`, `-JdkHome`, and `-PythonPath` overrides. No vendor APK or SDK is needed to build.
+需要 Windows PowerShell、JDK（推荐 21，Java 源码目标为 `--release 11`）、Android SDK 35、Build Tools 36.1.0 和 PATH 中的 Python 3。应用最低支持 Android 8.0（API 26）。
+
+将 `JAVA_HOME` 指向 JDK，将 `ANDROID_HOME`（或 `ANDROID_SDK_ROOT`）指向 Android SDK。`build.ps1` 也支持 `-SdkRoot`、`-JdkHome`、`-PythonPath` 参数覆盖。构建不需要厂商 APK 或 SDK。
 
 ```powershell
-# Build signed APK (outputs to out/leiteyre-native.apk)
+# 构建签名 APK，输出到 out/leiteyre-native.apk
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
-# Run offline Java unit tests and codec audit
+# 运行八组离线 Java 测试与协议审计
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run.ps1
 
-# Verify tracked source files and generate an offline source ZIP
+# 校验已跟踪源码并生成 out/openbuds-control-source.zip
 python .\tools\package_release.py
 ```
 
-The build uses your local Android debug key, or generates a local fallback. Signing keys and build output are not committed. Installing over an existing build requires the same signing certificate. For testing on a dedicated emulator, `tools/screen.py` optionally uses Pillow for screenshots; it is not an application runtime dependency.
+构建使用本机 Android debug 密钥，或生成本地备用密钥。密钥和构建产物不入仓库，覆盖安装已有版本需要相同签名证书。源码归档使用 Git 已跟踪文件，不包含官方 APK、固件或历史素材。
 
-构建使用本机 debug 密钥，密钥与构建产物不入仓库；覆盖已有安装需签名证书一致。源码包由已跟踪文件生成，不包含官方安装包、固件或历史测试素材。
+`tools/screen.py` 可在专用模拟器上截图，需额外安装 Pillow；这是开发工具依赖，不是 App 运行依赖。
 
----
+## 隐私
 
-## Privacy / 隐私说明
+设备地址、昵称、配色、连接历史、主题、声音队列和录音保存在应用私有存储中，不上传。用户通过 Android 系统文件选择器主动导入、导出文件。系统云盘文件提供者按照自身权限和隐私条款运行，应用本身不访问互联网。
 
-- **No network access**: Zero analytics, zero crash reporting, zero cloud accounts.
-- **Local storage only**: Nicknames, color preferences, history, soundscapes, and recordings are stored strictly in the app's private directory and exported only via the Android Storage Access Framework (SAF).
+详见[隐私说明](docs/PRIVACY.md)，包含权限用途与数据删除方法。
 
-See [privacy details](docs/PRIVACY.md) for permissions, system document providers and deletion.
+## 许可与贡献
 
----
+源码及原创示意图采用 [MIT License](LICENSE)。
 
-## License / 开源许可
-
-Released under the [MIT License](LICENSE).
-
-[Third-party notices](THIRD_PARTY_NOTICES.md) · [Contributing](CONTRIBUTING.md) · [Development](docs/DEVELOPMENT.md)
+[第三方说明](THIRD_PARTY_NOTICES.md) · [贡献指南](CONTRIBUTING.md) · [开发契约](docs/DEVELOPMENT.md)
