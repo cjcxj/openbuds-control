@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import android.content.Context;
 import android.content.DialogInterface;

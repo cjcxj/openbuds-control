@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import java.util.ArrayList;
 import java.util.HashMap;

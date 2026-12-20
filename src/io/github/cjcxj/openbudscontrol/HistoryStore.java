@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;

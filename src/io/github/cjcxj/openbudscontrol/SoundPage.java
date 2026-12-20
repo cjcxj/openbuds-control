@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -41,9 +41,9 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import static com.lightyear.nativecontrol.Studio.*;
-import static com.lightyear.nativecontrol.SoundLibrary.Track;
-import static com.lightyear.nativecontrol.SoundLibrary.clock;
+import static io.github.cjcxj.openbudscontrol.Studio.*;
+import static io.github.cjcxj.openbudscontrol.SoundLibrary.Track;
+import static io.github.cjcxj.openbudscontrol.SoundLibrary.clock;
 
 final class SoundPage implements SoundEngine.Listener {
     private static final int PICK = 8401;

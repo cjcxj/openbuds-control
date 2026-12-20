@@ -227,7 +227,7 @@ try {
     foreach ($test in $tests) {
         $name = $test.BaseName
         if ($name -ne 'DeviceCatalogTest') {
-            $name = "com.lightyear.nativecontrol.$name"
+            $name = "io.github.cjcxj.openbudscontrol.$name"
         }
         Invoke-Native -FilePath $javaExe -ArgumentList @('-Dfile.encoding=UTF-8', '-cp', $out, $name)
         Write-Host ("[PASS] {0}" -f $test.BaseName)

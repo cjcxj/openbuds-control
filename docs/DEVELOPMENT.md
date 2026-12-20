@@ -2,7 +2,7 @@
 
 ## 1. 当前范围
 
-项目为非官方、MIT 开源的 Android 蓝牙耳机互操作工具。应用名 `OpenBuds Control`，包名 `com.lightyear.nativecontrol`（沿用以支持已有安装），Java 11 源码，Android SDK 35，minSdk 26。应用完全离线，使用 Android 原生 View，无网络权限、厂商 SDK、厂商渲染图、固件下载或刷写、账号服务。品牌和型号名称仅说明兼容设备。
+项目为非官方、MIT 开源的 Android 蓝牙耳机互操作工具。应用名 `OpenBuds Control`，包名 `io.github.cjcxj.openbudscontrol`（2.1.0 起；旧 2.0.0 的 `com.lightyear.nativecontrol` 为独立历史包），APK 输出 `out/openbuds-control.apk`，Java 11 源码，Android SDK 35，minSdk 26。应用完全离线，使用 Android 原生 View，无网络权限、厂商 SDK、厂商渲染图、固件下载或刷写、账号服务。品牌和型号名称仅说明兼容设备。
 
 ## 2. 页面与视觉
 
@@ -47,3 +47,18 @@ python tools/package_release.py
 模块 B 仅修改 `tools/package_release.py`：替换历史联网版本的打包检查，以 `git ls-files -z` 列出的已跟踪源码为唯一归档清单；校验 MIT、README、manifest 无网络权限、无固件/SDK/厂商素材与私钥，无已知私人 MAC、IP 或机器路径；检查相对 Markdown 链接存在。校验当前 APK 无厂商 SDK/图片/测试 DEX/本机路径；源码 ZIP 排除 APK，放入 `out/openbuds-control-source.zip`。不联网、不修改 Git 索引或 GitHub。无跟踪清单时明确失败，拒绝 Python `-O` 禁用断言模式。
 
 各模块由新子代理在明确文件范围内实现，主控核对实际产物和验证结果。历史的 `tests/replay` 当前依赖已移除的 OTA 类型，不作为本版可执行测试发布；待独立迁移后再纳入。
+
+## 9. 品牌命名统一契约 · 2026-12-20
+
+将应用显示名、包名、源码包路径、APK 文件名校验统一为 **OpenBuds Control**：
+
+- 显示名保持 `OpenBuds Control`；Android package / Application ID 改为 `io.github.cjcxj.openbudscontrol`（GitHub `cjcxj/openbuds-control` 命名空间）。
+- Java 源码目录由 `src/com/lightyear/nativecontrol` 移为 `src/io/github/cjcxj/openbudscontrol`；`package`、`import`、测试入口及协议审计路径全部改为 `io.github.cjcxj.openbudscontrol`。
+- 版本升为 **2.1.0**（`VersionCode=3`）；APK 及校验文件输出为 `out/openbuds-control.apk` 和 `out/openbuds-control.apk.sha256`。`build.ps1` 默认参数、AAPT2 生成的 `R.java` 路径、签名入口同步变更。
+- `AndroidManifest.xml`、`tests/run.ps1`、`tests/audit_check.py`、`tools/screen.py`、`tools/package_release.py` 的包名、路径和错误信息同步更新。`package_release.py` 仍只打包 Git 已跟踪文件，校验新包名 APK 与源码。
+- 旧版 `com.lightyear.nativecontrol` 2.0.0 与 GitHub `v2.0.0` 保留作历史；新包名是独立安装项，不会覆盖旧包，也不自动迁移旧应用私有数据。
+- 验证：主控运行 `build.ps1`、`tests/run.ps1`、`python tools/package_release.py --check-only`/`package_release.py`；确认 APK badging 为 `io.github.cjcxj.openbudscontrol`、`versionCode=3`、`versionName=2.1.0`，签名/哈希一致，并更新 README 中英文、`docs/VALIDATION.md` 及 GitHub Release。
+
+模块 A（包结构）：仅修改 `src/**`（含目录迁移）、`tests/*.java`、`tests/run.ps1`、`tests/audit_check.py`。完成全量替换，清理旧目录，执行独立单元与协议审计验证。
+
+模块 B（构建/工具）：仅修改 `AndroidManifest.xml`、`build.ps1`、`tools/screen.py`、`tools/package_release.py`。更新包名、输出文件名、R 生成路径、版本默认值和校验常量；执行 Python 语法及 PowerShell 语法检查，主控集成构建。

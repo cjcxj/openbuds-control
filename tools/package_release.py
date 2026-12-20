@@ -20,10 +20,10 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-APK_REL = Path("out/leiteyre-native.apk")
+APK_REL = Path("out/openbuds-control.apk")
 ARCHIVE_REL = Path("out/openbuds-control-source.zip")
 
-EXPECTED_PACKAGE = "com.lightyear.nativecontrol"
+EXPECTED_PACKAGE = "io.github.cjcxj.openbudscontrol"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
 ALLOWED_PERMISSIONS = {
     "android.permission.RECORD_AUDIO",
@@ -405,11 +405,11 @@ def _extract_apk_strings(data: bytes) -> list[str]:
 def verify_apk(root: Path) -> dict[str, object]:
     apk = root / APK_REL
     if not apk.is_file():
-        raise ReleaseError("APK not found: out/leiteyre-native.apk (build it before packaging).")
+        raise ReleaseError("APK not found: out/openbuds-control.apk (build it before packaging).")
     digest = _sha256_file(apk)
     sidecar = apk.parent / (apk.name + ".sha256")
     if not sidecar.is_file():
-        raise ReleaseError("Missing APK checksum file: out/leiteyre-native.apk.sha256")
+        raise ReleaseError("Missing APK checksum file: out/openbuds-control.apk.sha256")
     try:
         lines = [line.strip() for line in sidecar.read_text("utf-8-sig").splitlines() if line.strip()]
     except (OSError, UnicodeDecodeError) as exc:
@@ -422,7 +422,7 @@ def verify_apk(root: Path) -> dict[str, object]:
     if len(parts) == 2 and Path(parts[1].lstrip("*")).name != apk.name:
         raise ReleaseError("APK checksum file names a different file.")
     if parts[0].lower() != digest:
-        raise ReleaseError("APK SHA-256 does not match out/leiteyre-native.apk.sha256.")
+        raise ReleaseError("APK SHA-256 does not match out/openbuds-control.apk.sha256.")
 
     try:
         with ZipFile(apk) as archive:
@@ -582,7 +582,7 @@ def package(root: Path = ROOT, check_only: bool = False) -> dict[str, object]:
         f"APK: {APK_REL.as_posix()} entries={apk['entries']} dex={apk['dex']} "
         f"size={apk['size']} bytes sha256={apk['sha256']}"
     )
-    print("APK checksum: out/leiteyre-native.apk.sha256 verified")
+    print("APK checksum: out/openbuds-control.apk.sha256 verified")
     if check_only:
         print("Check-only: all checks passed; out/openbuds-control-source.zip was not written.")
         return {"check_only": True, "files": len(files), "apk_sha256": apk["sha256"]}

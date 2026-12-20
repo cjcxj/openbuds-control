@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 /**
  * Transport-agnostic link callbacks shared by the BLE and SPP implementations.

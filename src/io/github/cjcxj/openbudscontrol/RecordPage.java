@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import android.Manifest;
 import android.app.Activity;
@@ -48,7 +48,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
-import static com.lightyear.nativecontrol.Studio.*;
+import static io.github.cjcxj.openbudscontrol.Studio.*;
 
 final class RecordPage {
     private static final int MIC = 8501, IMPORT = 8502, EXPORT = 8503, WAV = 8504;

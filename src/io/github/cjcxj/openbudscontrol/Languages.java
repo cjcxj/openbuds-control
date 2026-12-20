@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -8,7 +8,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import static com.lightyear.nativecontrol.Studio.*;
+import static io.github.cjcxj.openbudscontrol.Studio.*;
 
 final class Languages {
     private static final String KEY = "app_language";

@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -8,7 +8,7 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
-import static com.lightyear.nativecontrol.Studio.*;
+import static io.github.cjcxj.openbudscontrol.Studio.*;
 
 /** Owns the tab back stack. Each tab keeps its views and scroll position. */
 final class Dashboard {

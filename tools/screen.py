@@ -28,7 +28,7 @@ for op in sys.argv[1:]:
     if op.startswith('wait='):
         time.sleep(float(op[5:])); continue
     if op.startswith('tap='):
-        if b'com.lightyear.nativecontrol' not in next((s for s in adb('shell','dumpsys','window').splitlines() if b'mCurrentFocus=' in s),b''):
+        if b'io.github.cjcxj.openbudscontrol' not in next((s for s in adb('shell','dumpsys','window').splitlines() if b'mCurrentFocus=' in s),b''):
             raise RuntimeError('Native app is not in the foreground')
         x,y=map(int,op[4:].split(','))
         adb('shell','input','tap',str(x),str(y)); time.sleep(.5); continue
@@ -37,12 +37,12 @@ for op in sys.argv[1:]:
     if op=='scroll':
         adb('shell','input','swipe','485','1780','485','620','400'); continue
     if op=='launch':
-        print(adb('shell','am','start','-W','-n','com.lightyear.nativecontrol/.MainActivity').decode()); continue
+        print(adb('shell','am','start','-W','-n','io.github.cjcxj.openbudscontrol/.MainActivity').decode()); continue
     nodes=dump().findall('.//node')
     labels=[n.get('text') or n.get('content-desc') for n in nodes]
     if op=='list':
         print(' '.join(label for label in labels if label)); continue
-    matches=[n for n,label in zip(nodes,labels) if label==op and n.get('package')=='com.lightyear.nativecontrol']
+    matches=[n for n,label in zip(nodes,labels) if label==op and n.get('package')=='io.github.cjcxj.openbudscontrol']
     if not matches: raise ValueError((op,[x for x in labels if x]))
     import re
     x,y,r,b=map(int,re.findall('[0-9]+',matches[0].get('bounds')))

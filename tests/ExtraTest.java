@@ -1,9 +1,9 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import java.util.Arrays;
-import static com.lightyear.nativecontrol.ExtraCommands.Option;
-import static com.lightyear.nativecontrol.ProtocolCodec.Profile;
-import static com.lightyear.nativecontrol.ProtocolCodec.hex;
+import static io.github.cjcxj.openbudscontrol.ExtraCommands.Option;
+import static io.github.cjcxj.openbudscontrol.ProtocolCodec.Profile;
+import static io.github.cjcxj.openbudscontrol.ProtocolCodec.hex;
 
 final class ExtraTest {
     private static int checks;

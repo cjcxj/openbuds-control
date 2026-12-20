@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -22,8 +22,8 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 
-import static com.lightyear.nativecontrol.ExtraCommands.Option;
-import static com.lightyear.nativecontrol.Studio.*;
+import static io.github.cjcxj.openbudscontrol.ExtraCommands.Option;
+import static io.github.cjcxj.openbudscontrol.Studio.*;
 
 /** Device settings hosted in the device tab's own scroll container. */
 final class DeviceOptions {

@@ -1,11 +1,11 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-import static com.lightyear.nativecontrol.ProtocolCodec.hex;
+import static io.github.cjcxj.openbudscontrol.ProtocolCodec.hex;
 
 final class LegacyTest {
     private static int checks;

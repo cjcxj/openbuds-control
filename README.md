@@ -8,6 +8,8 @@
 
 仓库：**https://github.com/cjcxj/openbuds-control**
 
+下载：[GitHub Releases](https://github.com/cjcxj/openbuds-control/releases/latest)
+
 > **非官方声明**
 >
 > 本项目是采用 [MIT License](LICENSE) 的非官方开源互操作工具，与任何耳机厂商或品牌方（包括籁特易耳 / Lightyear / ROSESELSA）无隶属、合作或授权关系，也不代表厂商背书。品牌与型号名称仅用于说明兼容设备。
@@ -49,7 +51,7 @@
 
 详见[验证记录](docs/VALIDATION.md)与[官方旧版音频切换调查](docs/AUDIO_SWITCH.md)。
 
-应用名为 **OpenBuds Control**。包名沿用 `com.lightyear.nativecontrol`，以兼容已有安装；它与官方 App 使用不同包名。
+当前 **2.1.0** 已将应用名、包名和 APK 文件名统一为 **OpenBuds Control**：包名 `io.github.cjcxj.openbudscontrol`，APK 文件名 `openbuds-control.apk`。它与官方 App（`cn.lightyeartech.android`）以及 2.0.0 的旧包名 `com.lightyear.nativecontrol` 都不同。安装 2.1.0 不会覆盖旧的 2.0.0，也不会自动迁移旧应用的昵称、配色、历史或录音等私有数据；如需保留，请先在旧版记录原值，再自行卸载旧版。
 
 ## 使用方法
 
@@ -68,7 +70,7 @@
 将 `JAVA_HOME` 指向 JDK，将 `ANDROID_HOME`（或 `ANDROID_SDK_ROOT`）指向 Android SDK。`build.ps1` 也支持 `-SdkRoot`、`-JdkHome`、`-PythonPath` 参数覆盖。构建不需要厂商 APK 或 SDK。
 
 ```powershell
-# 构建签名 APK，输出到 out/leiteyre-native.apk
+# 构建签名 APK，输出到 out/openbuds-control.apk
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 # 运行八组离线 Java 测试与协议审计

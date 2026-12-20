@@ -11,8 +11,8 @@ param(
     # Manifest/package values.
     [int]$MinSdk = 26,
     [int]$TargetSdk = 35,
-    [int]$VersionCode = 2,
-    [string]$VersionName = '2.0.0'
+    [int]$VersionCode = 3,
+    [string]$VersionName = '2.1.0'
 )
 
 Set-StrictMode -Version Latest
@@ -249,7 +249,7 @@ $classesDex = Join-Path $dexDir 'classes.dex'
 $withDexApk = Join-Path $buildDir 'app-with-dex.apk'
 $alignedApk = Join-Path $buildDir 'app-aligned.apk'
 $sourceArgFile = Join-Path $buildDir 'sources.txt'
-$outApk = Join-Path $outDir 'leiteyre-native.apk'
+$outApk = Join-Path $outDir 'openbuds-control.apk'
 
 $requiredFiles = @(
     $manifest,
@@ -318,7 +318,7 @@ Invoke-Native -FilePath $aapt2 -ArgumentList @(
     '--version-name', $VersionName,
     '--auto-add-overlay'
 )
-$generatedR = Join-Path $genDir 'com\lightyear\nativecontrol\R.java'
+$generatedR = Join-Path $genDir 'io\github\cjcxj\openbudscontrol\R.java'
 if (-not (Test-Path -LiteralPath $generatedR -PathType Leaf)) {
     throw ("aapt2 link did not generate {0}" -f $generatedR)
 }
@@ -466,7 +466,7 @@ if (Test-Path -LiteralPath $defaultKeystore -PathType Leaf) {
         '-validity', '10000',
         '-storepass', 'android',
         '-keypass', 'android',
-        '-dname', 'CN=LightYear Native,O=Local,C=CN'
+        '-dname', 'CN=OpenBuds Control,O=Local,C=CN'
     )
 }
 

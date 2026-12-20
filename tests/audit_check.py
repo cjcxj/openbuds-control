@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scratch audit for leiteyre-native ProtocolCodec/ProtocolParser.
+"""Scratch audit for OpenBuds Control ProtocolCodec/ProtocolParser.
 
 Builds frames from the RoseLink doc, compiles the two Java sources plus
 CodecAudit.java, runs the harness and checks every emitted frame against
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SRC = ROOT.parent / "src" / "com" / "lightyear" / "nativecontrol"
+SRC = ROOT.parent / "src" / "io" / "github" / "cjcxj" / "openbudscontrol"
 OUT = ROOT / "out"
 FRAMES = ROOT / "frames.txt"
 RESULTS = ROOT / "results.txt"

@@ -8,6 +8,8 @@ A lightweight, offline-only Android companion app for compatible wireless earbud
 
 Repository: **https://github.com/cjcxj/openbuds-control**
 
+Download: [GitHub Releases](https://github.com/cjcxj/openbuds-control/releases/latest)
+
 > **Unofficial project**
 >
 > This is an unofficial, open-source interoperability tool released under the [MIT License](LICENSE). It is not affiliated with, endorsed by, or authorized by any audio hardware manufacturer or brand, including Lightyear / LEITEYRE / ROSESELSA. Brand and model names are used solely to identify compatible devices.
@@ -49,7 +51,7 @@ Controls are shown according to the model. Matching a protocol family does not m
 
 See the [validation record](docs/VALIDATION.md) and [official-app audio-switch investigation](docs/AUDIO_SWITCH.md). The investigation document is in Chinese.
 
-The launcher name is **OpenBuds Control**. The package remains `com.lightyear.nativecontrol` for compatibility with existing installations and differs from the official app's package.
+Version **2.1.0** aligns the launcher name, package and APK filename as **OpenBuds Control**: package `io.github.cjcxj.openbudscontrol` and `openbuds-control.apk`. It differs from both the official app (`cn.lightyeartech.android`) and the earlier 2.0.0 package (`com.lightyear.nativecontrol`). Installing 2.1.0 does not overwrite the 2.0.0 package or automatically migrate its private data such as nicknames, colors, history or recordings; note those settings before uninstalling the older version if you need them.
 
 ## Getting started
 
@@ -68,7 +70,7 @@ Requirements: Windows PowerShell, a JDK (21 recommended; Java sources target `--
 Set `JAVA_HOME` to your JDK directory and `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to your Android SDK directory. `build.ps1` also accepts `-SdkRoot`, `-JdkHome` and `-PythonPath` overrides. No vendor APK or SDK is required to build.
 
 ```powershell
-# Build the signed APK at out/leiteyre-native.apk
+# Build the signed APK at out/openbuds-control.apk
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 # Run eight offline Java test groups and the protocol audit

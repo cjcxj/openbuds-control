@@ -1,6 +1,6 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
-import com.lightyear.nativecontrol.HistoryPage.Product;
+import io.github.cjcxj.openbudscontrol.HistoryPage.Product;
 
 import java.util.ArrayList;
 import java.util.HashSet;

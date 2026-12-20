@@ -1,5 +1,5 @@
-import com.lightyear.nativecontrol.ProtocolCodec;
-import com.lightyear.nativecontrol.ProtocolParser;
+import io.github.cjcxj.openbudscontrol.ProtocolCodec;
+import io.github.cjcxj.openbudscontrol.ProtocolParser;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

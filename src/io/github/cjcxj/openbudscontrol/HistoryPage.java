@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import android.app.Activity;
 import android.content.SharedPreferences;
@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-import static com.lightyear.nativecontrol.Studio.*;
+import static io.github.cjcxj.openbudscontrol.Studio.*;
 
 final class HistoryPage {
     private final Activity a;

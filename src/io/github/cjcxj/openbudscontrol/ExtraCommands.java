@@ -1,9 +1,9 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import java.util.Arrays;
 import java.util.EnumMap;
 
-import static com.lightyear.nativecontrol.ProtocolCodec.Profile;
+import static io.github.cjcxj.openbudscontrol.ProtocolCodec.Profile;
 
 /** One connection's device capabilities and reported values. Building a write never changes them. */
 final class ExtraCommands {

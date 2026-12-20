@@ -1,5 +1,5 @@
-import com.lightyear.nativecontrol.DeviceCatalog;
-import com.lightyear.nativecontrol.ProtocolCodec;
+import io.github.cjcxj.openbudscontrol.DeviceCatalog;
+import io.github.cjcxj.openbudscontrol.ProtocolCodec;
 
 import java.util.Locale;
 import java.util.UUID;
@@ -7,10 +7,10 @@ import java.util.UUID;
 /**
  * Standalone checks for DeviceCatalog (no Android, no test framework).
  *
- * Compile and run from leiteyre-native:
+ * Compile and run from the project root (OpenBuds Control):
  *   javac --release 11 -d tests/out-devicecatalog \
- *       src/com/lightyear/nativecontrol/ProtocolCodec.java \
- *       src/com/lightyear/nativecontrol/DeviceCatalog.java \
+ *       src/io/github/cjcxj/openbudscontrol/ProtocolCodec.java \
+ *       src/io/github/cjcxj/openbudscontrol/DeviceCatalog.java \
  *       tests/DeviceCatalogTest.java
  *   java -cp tests/out-devicecatalog DeviceCatalogTest
  */

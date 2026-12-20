@@ -1,7 +1,7 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import java.util.Locale;
-import static com.lightyear.nativecontrol.Translations.*;
+import static io.github.cjcxj.openbudscontrol.Translations.*;
 
 final class LanguageTest {
     private static int checks;

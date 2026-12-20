@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;

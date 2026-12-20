@@ -2,7 +2,7 @@
 
 ## Scope
 
-This repository contains the offline OpenBuds Control 2.0.0 source tree. The launcher name is OpenBuds Control and the Android package remains `com.lightyear.nativecontrol`. It does not contain the proprietary reference APKs, their decompiled output, vendor firmware, official product illustrations or vendor SDK binaries.
+This repository contains the offline OpenBuds Control **2.1.0** source tree. The launcher name and Android package are aligned as **OpenBuds Control** / `io.github.cjcxj.openbudscontrol`. The earlier 2.0.0 package (`com.lightyear.nativecontrol`) remains a separate historical release; 2.1.0 does not overwrite it or migrate its private data. This source tree does not contain proprietary reference APKs, decompiled output, vendor firmware, official product illustrations or vendor SDK binaries.
 
 ## Checks
 
@@ -17,12 +17,14 @@ Publication checks rerun by the main agent on **2026-12-20**:
 | `tests/run.ps1` | All eight Java test groups passed, 2,534 checks |
 | Protocol audit | `frames=10 codec_outputs=231 parse_results=10`, passed |
 | Java source version | `--release 11` using JDK 21 |
-| APK version | 2.0.0, versionCode 2, Android target 35 |
+| APK application ID / launcher | `io.github.cjcxj.openbudscontrol` / **OpenBuds Control** |
+| APK version | 2.1.0, versionCode 3, Android target 35 |
 | APK size | 180,701 bytes |
+| APK SHA-256 | `fdbcccb12bf7cfe088a10e45683f54f5313392d521e84ce2e3ef52ae2096f214` |
 
 Counts per group: Command 551; DeviceCatalog 704; Extra 104; History 72 (also exercising 1,000 duplicate updates); Language 262; Legacy 706; Opus 70; Sound 65. Hardware observations below are separate from these tests.
 
-The local publication build's SHA-256 is `8ec589c1e1beaf5789f184a76854305c31bc40f6ddca2eadacf4a377306317d0`. APK metadata and local signing keys mean a later rebuild may produce a different digest. The source repository does not store the signed APK or any signing key.
+The local 2.1.0 build's SHA-256 is `fdbcccb12bf7cfe088a10e45683f54f5313392d521e84ce2e3ef52ae2096f214` (also shown in the table). APK metadata and local signing keys mean a later rebuild may produce a different digest. The source repository does not store the signed APK or any signing key. Source paths, tests, APK output and validation tools all use the new `io.github.cjcxj.openbudscontrol` namespace.
 
 The production APK uses local Android Views, Bluetooth transports and platform audio APIs. The publication verifier checks the tracked source list, Markdown links, excluded artifacts and APK contents. A successful static test is not proof that a physical headset implements every documented control.
 

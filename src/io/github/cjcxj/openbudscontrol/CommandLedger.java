@@ -1,4 +1,4 @@
-package com.lightyear.nativecontrol;
+package io.github.cjcxj.openbudscontrol;
 
 /** Pending writes for one V2 transport generation. Time is monotonic milliseconds. */
 final class CommandLedger {
