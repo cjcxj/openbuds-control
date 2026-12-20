@@ -62,3 +62,15 @@ python tools/package_release.py
 模块 A（包结构）：仅修改 `src/**`（含目录迁移）、`tests/*.java`、`tests/run.ps1`、`tests/audit_check.py`。完成全量替换，清理旧目录，执行独立单元与协议审计验证。
 
 模块 B（构建/工具）：仅修改 `AndroidManifest.xml`、`build.ps1`、`tools/screen.py`、`tools/package_release.py`。更新包名、输出文件名、R 生成路径、版本默认值和校验常量；执行 Python 语法及 PowerShell 语法检查，主控集成构建。
+
+## 10. 噪声控制与 EQ 点击反馈修复契约 · 2026-12-20
+
+问题：StarRing 2（RS Common V2）点击噪声模式后耳机发出切换提示，但 App 选中状态不变。`MainActivity.doMode()` 的 RSV2 分支只发命令，不更新本地 `state.mode`，界面只依赖 `0x09` 状态回报；耳机没有给出可解析回报时选择框不会移动。官方 3.2.1 `noise_bar.dart` 的噪声闭包（`0x6c12fc`、`0x6c2b34` 后段 `0x6c2d9c`）与 `eq_bar.dart` 的 EQ 闭包（`0x6beb0c` 后段 `0x6bec3c`）都在发送命令后立即更新设备控制器状态。
+
+修复：修改 `src/io/github/cjcxj/openbudscontrol/MainActivity.java` 的 `doMode(String key)` 与 `doEq(String key)`，所有协议（包括 RSV2）在生成有效命令后均立即写入 `state.mode = key` / `state.eq = key`，再调用 `refreshUi()`，并在注释中说明即时 UI 状态更新；后续解析到的设备状态回报仍覆盖本地值，既有 ACK 提示与回读流程不变。保留单耳直控、命令字节和包名不变。
+
+版本：修复作为 **2.1.1**（`VersionCode=4`，`VersionName=2.1.1`）构建，APK 仍为 `out/openbuds-control.apk`。更新 `build.ps1` 默认版本参数、中英文 README 的版本说明及 `docs/VALIDATION.md`，重新构建、运行八组测试与协议审计、运行 `tools/package_release.py`，提交推送并发布 GitHub Release `v2.1.1`。
+
+子任务仅允许修改 `src/io/github/cjcxj/openbudscontrol/MainActivity.java` 和 `build.ps1`：完成上述两处状态更新、必要的简洁注释和版本默认值；执行 `build.ps1` 与 `tests/run.ps1` 校验，汇报实际结果。
+
+验收：子任务完成并移除两处 RSV2 例外条件，`doMode()`/`doEq()` 现在对所有协议先更新本地选中状态再刷新界面；主控复核差异并执行构建、八组测试及发布打包校验后同步 `docs/VALIDATION.md` 与 `v2.1.1` Release。

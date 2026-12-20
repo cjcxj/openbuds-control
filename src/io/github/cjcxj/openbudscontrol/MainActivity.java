@@ -2021,7 +2021,8 @@ public class MainActivity extends Activity {
             logLine("当前协议没有该模式命令：" + key);
             return;
         }
-        if(codec.profile()!=ProtocolCodec.Profile.RSV2) state.mode = key;
+        // 与官方 3.2.1 一致：点击后立即更新本地 UI 状态，后续设备回报会覆盖
+        state.mode = key;
         refreshUi();
         logLine("噪声模式 → " + ProtocolParser.modeLabel(key));
         enqueue(f, "噪声模式 " + ProtocolParser.modeLabel(key));
@@ -2099,7 +2100,8 @@ public class MainActivity extends Activity {
             logLine("当前协议没有该音效命令：" + key);
             return;
         }
-        if(codec.profile()!=ProtocolCodec.Profile.RSV2) state.eq = key;
+        // 与官方 3.2.1 一致：点击后立即更新本地 UI 状态，后续设备回报会覆盖
+        state.eq = key;
         refreshUi();
         logLine("音效 → " + ProtocolParser.eqLabel(key));
         enqueue(f, "音效 " + ProtocolParser.eqLabel(key));

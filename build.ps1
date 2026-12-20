@@ -11,8 +11,8 @@ param(
     # Manifest/package values.
     [int]$MinSdk = 26,
     [int]$TargetSdk = 35,
-    [int]$VersionCode = 3,
-    [string]$VersionName = '2.1.0'
+    [int]$VersionCode = 4,
+    [string]$VersionName = '2.1.1'
 )
 
 Set-StrictMode -Version Latest

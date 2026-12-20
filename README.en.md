@@ -32,6 +32,7 @@ Download: [GitHub Releases](https://github.com/cjcxj/openbuds-control/releases/l
 - **Recording and file management:** phone-microphone AAC/M4A recording; receives device-pushed V2 Opus recordings from compatible headsets, packages Ogg Opus and converts to WAV; local import, playback, export and deletion.
 - **Original illustrations:** Canvas-drawn generic in-ear, semi-in-ear, clip-on, ear-hook and over-ear silhouettes, without official product renders.
 - **Themes and languages:** persistent dark mode and five UI languages: Simplified Chinese, Traditional Chinese, English, Japanese and Korean.
+- **Immediate tap feedback:** noise modes and EQ presets update the local selected state immediately when tapped, with later device status reports still correcting it. Codec changes continue to wait for the device report.
 
 ## Compatibility and limitations
 
@@ -51,7 +52,7 @@ Controls are shown according to the model. Matching a protocol family does not m
 
 See the [validation record](docs/VALIDATION.md) and [official-app audio-switch investigation](docs/AUDIO_SWITCH.md). The investigation document is in Chinese.
 
-Version **2.1.0** aligns the launcher name, package and APK filename as **OpenBuds Control**: package `io.github.cjcxj.openbudscontrol` and `openbuds-control.apk`. It differs from both the official app (`cn.lightyeartech.android`) and the earlier 2.0.0 package (`com.lightyear.nativecontrol`). Installing 2.1.0 does not overwrite the 2.0.0 package or automatically migrate its private data such as nicknames, colors, history or recordings; note those settings before uninstalling the older version if you need them.
+Version **2.1.1** keeps the unified **OpenBuds Control** name, package `io.github.cjcxj.openbudscontrol` and APK filename `openbuds-control.apk`. It differs from both the official app (`cn.lightyeartech.android`) and the earlier 2.0.0 package (`com.lightyear.nativecontrol`). Installing a new version does not overwrite the 2.0.0 package or automatically migrate its private data such as nicknames, colors, history or recordings; note those settings before uninstalling the older version if you need them.
 
 ## Getting started
 
