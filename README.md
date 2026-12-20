@@ -32,7 +32,7 @@
 - **录音与文件管理**：手机麦克风录制 AAC/M4A；接收兼容耳机主动推送的 V2 Opus 录音，封装 Ogg Opus 并转换 WAV；支持本地导入、播放、导出和删除。
 - **原创示意图**：通过 Canvas 绘制入耳式、半入耳式、耳夹式、耳挂式和头戴式通用轮廓，不使用官方产品渲染图。
 - **主题与语言**：持久化深色模式，提供简体中文、繁体中文、英语、日语、韩语五种界面语言。
-- **即时点击反馈**：降噪模式与 EQ 预设点击后会立即更新本机选中状态；后续设备状态回报仍会校正显示。编码切换仍以设备回报为准。
+- **即时点击反馈**：降噪模式与 EQ 预设点击后会立即更新本机选中状态；等待耳机提示和切换完成后再主动回读设备状态校正显示，避免读到旧模式。编码切换仍以设备回报为准。
 
 ## 兼容范围与限制
 
@@ -52,7 +52,7 @@
 
 详见[验证记录](docs/VALIDATION.md)与[官方旧版音频切换调查](docs/AUDIO_SWITCH.md)。
 
-当前 **2.1.1** 沿用已统一的 **OpenBuds Control** 应用名、包名 `io.github.cjcxj.openbudscontrol` 和 APK 文件名 `openbuds-control.apk`。它与官方 App（`cn.lightyeartech.android`）以及 2.0.0 的旧包名 `com.lightyear.nativecontrol` 都不同。安装新版本不会覆盖旧的 2.0.0，也不会自动迁移旧应用的昵称、配色、历史或录音等私有数据；如需保留，请先在旧版记录原值，再自行卸载旧版。
+当前 **2.1.2** 沿用已统一的 **OpenBuds Control** 应用名、包名 `io.github.cjcxj.openbudscontrol` 和 APK 文件名 `openbuds-control.apk`。它与官方 App（`cn.lightyeartech.android`）以及 2.0.0 的旧包名 `com.lightyear.nativecontrol` 都不同。安装新版本不会覆盖旧的 2.0.0，也不会自动迁移旧应用的昵称、配色、历史或录音等私有数据；如需保留，请先在旧版记录原值，再自行卸载旧版。
 
 ## 使用方法
 

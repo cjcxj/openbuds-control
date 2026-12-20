@@ -72,6 +72,8 @@ public class MainActivity extends Activity {
     private static final String TAG = "LeiteyreNative";
     private static final int REQ_PERMISSIONS = 7101;
     private static final int REQ_ENABLE_BT = 7102;
+    private static final long DEFAULT_READBACK_MS = 650L;
+    private static final long MODE_READBACK_MS = 2200L;
 
     private int COLOR_TEXT, COLOR_MUTED, COLOR_ACCENT, COLOR_DEVICE;
     private Dashboard dashboard;
@@ -1930,8 +1932,10 @@ public class MainActivity extends Activity {
     private void enqueue(byte[] frame, String label) {
         if (frame == null) return;
         sendQueue.addLast(new PendingSend(frame, label));
-        if(codec!=null && codec.profile()==ProtocolCodec.Profile.RSV2 && (frame[3]&255)<0x40 && frame[3]!=0x2b)
-            syncSoon();
+        if(codec!=null && codec.profile()==ProtocolCodec.Profile.RSV2){
+            int type = frame[3]&255;
+            if(type<0x40 && type!=0x2b) syncSoon(readbackDelay(type));
+        }
         if (!sendPumpActive) {
             sendPumpActive = true;
             main.post(pumpTask);
@@ -1945,9 +1949,18 @@ public class MainActivity extends Activity {
         if(codec.profile()==ProtocolCodec.Profile.RS && frame.length>3 && frame[3]==0x2b) syncSoon();
     }
 
+    // RSV2 噪声模式(0x09)/EQ(0x2A) 切换需等提示音与切换完成后再回读，避免旧状态覆盖即时 UI
+    private static long readbackDelay(int type) {
+        return type == 0x09 || type == 0x2a ? MODE_READBACK_MS : DEFAULT_READBACK_MS;
+    }
+
     private void syncSoon(){
+        syncSoon(DEFAULT_READBACK_MS);
+    }
+
+    private void syncSoon(long delayMs){
         main.removeCallbacks(readback);
-        main.postDelayed(readback,650);
+        main.postDelayed(readback,delayMs);
     }
 
     private void message(int seq,int type,byte[] value){
@@ -1963,7 +1976,7 @@ public class MainActivity extends Activity {
                 syncSoon();
             } else if(write.type==0x2b && requestedCodec!=null) {
                 dashboard.feedback("耳机已应答，等待重启或状态回报…");
-            } else if(write.type<0x40) syncSoon();
+            } else if(write.type<0x40) syncSoon(readbackDelay(write.type));
             return;
         }
         if(type==0x2b && requestedCodec!=null && value.length>0) {

@@ -74,3 +74,14 @@ python tools/package_release.py
 子任务仅允许修改 `src/io/github/cjcxj/openbudscontrol/MainActivity.java` 和 `build.ps1`：完成上述两处状态更新、必要的简洁注释和版本默认值；执行 `build.ps1` 与 `tests/run.ps1` 校验，汇报实际结果。
 
 验收：子任务完成并移除两处 RSV2 例外条件，`doMode()`/`doEq()` 现在对所有协议先更新本地选中状态再刷新界面；主控复核差异并执行构建、八组测试及发布打包校验后同步 `docs/VALIDATION.md` 与 `v2.1.1` Release。
+
+## 11. 模式/EQ 自动回读时机修复契约 · 2026-12-20
+
+现象：2.1.1 点击噪声模式后界面先更新，但约一秒内又回到旧选项。真机 `Leit...` 日志（`LeiteyreNative`）显示：12:47:17.283 发送抗风噪命令 `FF 03 02 09 04 11 AA`，17.341 收到 `ACK 00`，17.992 自动发送 `FA 01 ... 09 ...` 查询，18.095 设备回报 `09 02`（仍为“关闭”），将本地即时更新的 `state.mode` 覆盖。查询在耳机提示/切换尚未完成前过早发出；原版 3.2.1 发送后不立即查询，由上层即时保存选择。
+
+修复：对 RSV2 中类型 `0x09`（噪声模式）与 `0x2A`（EQ）命令，自动回读延迟从 650 ms 调整为 **2200 ms**，待耳机切换完成后再主动查询并让设备状态校正；其他按钮/开关/强度命令仍使用 650 ms，拒绝 ACK 时仍使用较短回读尽快恢复真实状态。`MainActivity.enqueue()` 与 `message()` 的成功 ACK 分支均按命令类型选择延迟；保留 `syncSoon()` 的 650 ms 默认行为并增加 `syncSoon(long)`，增加类型常量与 `readbackDelay(int)` 辅助。不得修改命令字节、手动刷新、连接初始化查询、单耳直控或包名。
+
+版本：作为 **2.1.2**（`VersionCode=5`，`VersionName=2.1.2`）构建，APK 仍为 `out/openbuds-control.apk`。主控更新中英文 README、`docs/VALIDATION.md`、重新执行构建/八组测试/协议审计/发布打包，提交推送并发布 GitHub Release `v2.1.2`。
+
+子任务仅允许修改 `src/io/github/cjcxj/openbudscontrol/MainActivity.java` 与 `build.ps1`：实现上述延迟回读与版本默认值；执行 `build.ps1` 与 `tests/run.ps1` 并汇报结果。
+??????????? `MainActivity.java` ? `build.ps1`?????????? `build.ps1`?`tests/run.ps1`????????????? 2.1.2 ???12:54:36 ???????`09 04` ?? `ACK 00` ?? 2.2 ?????????? `09 04`?UI ?????????????????????
