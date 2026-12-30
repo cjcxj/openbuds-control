@@ -41,6 +41,9 @@ public class CodecAudit {
             emit(lines, pn, "getAnc", new ProtocolCodec(p).getAnc());
             emit(lines, pn, "getAncLevel", new ProtocolCodec(p).getAncLevel());
             emit(lines, pn, "getAudioLdac", new ProtocolCodec(p).getAudioLdac());
+            emit(lines, pn, "getConnectMul", new ProtocolCodec(p).getConnectMul());
+            emit(lines, pn, "getAncList", new ProtocolCodec(p).getAncList());
+            emit(lines, pn, "getKey", new ProtocolCodec(p).getKey());
             emit(lines, pn, "getEq", new ProtocolCodec(p).getEq());
             emit(lines, pn, "getGameMode", new ProtocolCodec(p).getGameMode());
             emit(lines, pn, "getTouch", new ProtocolCodec(p).getTouch());

@@ -112,7 +112,16 @@ final class LegacyReceiver {
     static int zt(byte[] b, ProtocolParser.State st, List<String> out) {
         int h = 0;
         while (h < b.length) {
-            if (b[h] != 0x08 || (h + 1 < b.length && (b[h + 1] & 0xff) != 0xee)) {
+            int first = b[h] & 0xff;
+            if (first != 0x08 && first != 0x09) {
+                h++;
+                continue;
+            }
+            if (b.length - h < 2) break;
+            int second = b[h + 1] & 0xff;
+            boolean app = first == 0x08 && second == 0xee;
+            boolean report = first == 0x09 && second == 0xff;
+            if (!app && !report) {
                 h++;
                 continue;
             }
@@ -138,6 +147,10 @@ final class LegacyReceiver {
         return h;
     }
 
+    private static int batteryLevel(int value) {
+        return value >= 1 && value <= 100 ? value : -1;
+    }
+
     private static String ztMessage(byte[] b, int p, int n, int type, ProtocolParser.State st) {
         if (n == 0) return null;
         int v = b[p] & 0xff;
@@ -146,17 +159,22 @@ final class LegacyReceiver {
         switch (type) {
             case 0x0101:
                 if (n < 7) return null;
-                st.left = b[p + 2] & 0xff;
-                st.right = b[p + 3] & 0xff;
+                st.left = batteryLevel(b[p + 2] & 0xff);
+                st.right = batteryLevel(b[p + 3] & 0xff);
                 st.leftCharging = b[p + 4] != 0;
                 st.rightCharging = b[p + 5] != 0;
-                st.caseBattery = b[p + 6] & 0xff;
+                int caseValue = b[p + 6] & 0xff;
+                if (caseValue != 0xFF && (st.leftCharging || st.rightCharging)) {
+                    st.caseBattery = batteryLevel(caseValue);
+                }
                 return battery(st);
             case 0x0103:
-                st.caseBattery = v;
+                st.left = -1;
+                st.right = -1;
                 st.leftCharging = false;
                 st.rightCharging = false;
-                return "单耳/头戴电量：" + v + "%";
+                st.caseBattery = batteryLevel(v);
+                return "单耳/头戴电量：" + (st.caseBattery < 0 ? "未回报" : st.caseBattery + "%");
             case 0x0d01:
                 if (n < 3) return null;
                 // ZTReceiver concatenates the decimal values of hex digits 19, 21, 23.
@@ -178,11 +196,12 @@ final class LegacyReceiver {
                 st.gestures=keys;
                 return "触控映射："+Arrays.toString(keys);
             case 0x0605:
-                if(n!=4) return null;
+                if(n<4) return null;
                 int mask=0;
                 for(int i=0;i<4;i++) {
-                    if(b[p+i]!=0 && b[p+i]!=1) return null;
-                    mask|=b[p+i]<<i;
+                    int nibble=b[p+i]&0x0f;
+                    if(nibble>1) return null;
+                    mask|=nibble<<i;
                 }
                 st.rotationMask=mask;
                 return "降噪触控轮换："+mask;
@@ -209,7 +228,7 @@ final class LegacyReceiver {
                 if (v > 2) return null;
                 return level(st, type == 0x0607, 1 + 2 * v);
             case 0x0801:
-                switch (low) {
+                switch (v) {
                     case 0: return audio(st, "aac");
                     case 1: return audio(st, "ldac");
                     case 2: return audio(st, "lhdc");

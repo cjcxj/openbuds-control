@@ -86,6 +86,7 @@ final class ExtraTest {
         for (String id : new String[]{"525400020001", "525400030001", "525400040001"}) {
             ExtraCommands ultra = device(Profile.ZT, id);
             check("增大音量".equals(ultra.action(0)) && "无作用".equals(ultra.action(6)), "Ultra action codes");
+            check(ultra.supports(Option.LANGUAGE) && ultra.value(Option.LANGUAGE) == 0, "Ultra language defaults to Chinese");
             frame("08 EE 00 00 00 04 81 0D 00 00 00 00 88", ultra.map(false, 0, 0));
             frame("08 EE 00 00 00 04 81 0D 00 01 05 07 95", ultra.map(false, 7, 7));
             frame("08 EE 00 00 00 0E 83 0B 00 04 96", ultra.set(Option.DING, 5));
@@ -93,7 +94,21 @@ final class ExtraTest {
             frame("08 EE 00 00 00 0D 81 0B 00 01 90",ultra.set(Option.LANGUAGE,1));
             frame("08 EE 00 00 00 06 85 0E 00 01 01 00 01 92", ultra.setCycle(11));
             check(ultra.set(Option.DING, 0) == null && !ultra.message(0x31, hex("00")), "Ultra value bounds and LTV isolation");
+            check(ultra.value(Option.LANGUAGE) == 0, "Ultra write is not a report");
+            ultra.remember(Option.LANGUAGE, 1);
+            check(ultra.value(Option.LANGUAGE) == 1, "Ultra language remembered");
+            ultra.remember(Option.LANGUAGE, -1);
+            ultra.remember(Option.LANGUAGE, 2);
+            check(ultra.value(Option.LANGUAGE) == 1, "Ultra invalid language ignored");
+            ultra.remember(Option.DING, 0);
+            check(ultra.value(Option.DING) == -1, "Ultra ding below range ignored");
+            ultra.remember(Option.DING, 5);
+            check(ultra.value(Option.DING) == 5, "Ultra ding remembered");
+            ultra.remember(Option.CONTENT, 1);
+            check(ultra.value(Option.CONTENT) == -1, "Ultra unsupported option ignored");
         }
+        ExtraCommands unknownUltra = device(Profile.ZT, "unknown");
+        check(unknownUltra.value(Option.LANGUAGE) == -1 && !unknownUltra.supports(Option.LANGUAGE), "Unknown ZT has no default");
         ExtraCommands amber = device(Profile.RS, "Star Amber");
         check(amber.gestures == 3 && amber.map(false, 7, 1) == null && "语音助手".equals(amber.action(4)), "Amber controls");
         frame("FF 00 03 01 13 06 AA", amber.map(false, 6, 6));

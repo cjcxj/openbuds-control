@@ -1896,15 +1896,7 @@ public class MainActivity extends Activity {
     private void scheduleInitQueries() {
         if (codec == null) return;
         List<byte[]> q = codec.initQueries();
-        if(isUltra()) {
-            q.add(ExtraCommands.zt(8,1)); // current audio codec
-            q.add(ExtraCommands.zt(8,2));
-            q.add(ExtraCommands.zt(4,1));
-            q.add(ExtraCommands.zt(6,4));
-            q.add(ExtraCommands.zt(6,5));
-            q.add(ExtraCommands.zt(6,7));
-            q.add(ExtraCommands.zt(14,3));
-        } else if(codec.profile()==ProtocolCodec.Profile.F8){
+        if(codec.profile()==ProtocolCodec.Profile.F8){
             q.add(ProtocolCodec.hex("02 27 01 00 01 05"));
             q.add(ProtocolCodec.hex("00 27 01 00 01 0A"));
         }

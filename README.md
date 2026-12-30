@@ -52,7 +52,7 @@
 
 详见[验证记录](docs/VALIDATION.md)与[官方旧版音频切换调查](docs/AUDIO_SWITCH.md)。
 
-当前 **2.1.2** 沿用已统一的 **OpenBuds Control** 应用名、包名 `io.github.cjcxj.openbudscontrol` 和 APK 文件名 `openbuds-control.apk`。它与官方 App（`cn.lightyeartech.android`）以及 2.0.0 的旧包名 `com.lightyear.nativecontrol` 都不同。安装新版本不会覆盖旧的 2.0.0，也不会自动迁移旧应用的昵称、配色、历史或录音等私有数据；如需保留，请先在旧版记录原值，再自行卸载旧版。
+当前 **2.1.3** 沿用已统一的 **OpenBuds Control** 应用名、包名 `io.github.cjcxj.openbudscontrol` 和 APK 文件名 `openbuds-control.apk`。2.1.3 修复 StarRing Ultra 2026（ZT）真实上报帧头 `09 FF 00 00 01` 的解析，并按官方 3.2.1 补齐 ZT 初始化查询、EQ 映射与完整重读，使电量、噪声模式、音频编码、EQ、强度、触控映射、提示音和双设备状态正常回报。它与官方 App（`cn.lightyeartech.android`）以及 2.0.0 的旧包名 `com.lightyear.nativecontrol` 都不同。安装新版本不会覆盖旧的 2.0.0，也不会自动迁移旧应用的昵称、配色、历史或录音等私有数据；如需保留，请先在旧版记录原值，再自行卸载旧版。
 
 ## 使用方法
 

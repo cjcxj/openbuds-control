@@ -242,8 +242,14 @@ public final class ProtocolCodec {
     }
 
     public byte[] getAudioLdac() {
-        if (profile == Profile.F8) return hex("00270100010B");
-        return null;
+        switch (profile) {
+            case F8:
+                return hex("00270100010B");
+            case ZT:
+                return hex("08EE00000008010A0009");
+            default:
+                return null;
+        }
     }
 
     public byte[] getEq() {
@@ -291,7 +297,14 @@ public final class ProtocolCodec {
     }
 
     public byte[] getAncLevel() {
-        return profile == Profile.F8 ? hex("002701000111") : null;
+        switch (profile) {
+            case F8:
+                return hex("002701000111");
+            case ZT:
+                return hex("08EE00000006070A000D");
+            default:
+                return null;
+        }
     }
 
     public byte[] getAncTransLevel() {
@@ -299,7 +312,7 @@ public final class ProtocolCodec {
             case F8:
                 return hex("002701000112");
             case ZT:
-                return hex("08EE00000006070A000D");
+                return hex("08EE00000006040A000A");
             default:
                 return null;
         }
@@ -310,10 +323,22 @@ public final class ProtocolCodec {
             case F8:
                 return hex("002701000113");
             case ZT:
-                return hex("08EE0000000E060A0014");
+                return hex("08EE0000000E030A0011");
             default:
                 return null;
         }
+    }
+
+    public byte[] getConnectMul() {
+        return profile == Profile.ZT ? hex("08EE00000008020A000A") : null;
+    }
+
+    public byte[] getAncList() {
+        return profile == Profile.ZT ? hex("08EE00000006050A000B") : null;
+    }
+
+    public byte[] getKey() {
+        return profile == Profile.ZT ? hex("08EE00000004010A0005") : null;
     }
 
     /** Initial state queries, in the same spirit as the original init flows. */
@@ -339,13 +364,19 @@ public final class ProtocolCodec {
                 break;
             case ZT:
                 list.add(getInfo());
-                list.add(getBattery());
-                list.add(getVersion());
-                list.add(getAnc());
                 list.add(getEq());
+                list.add(getAnc());
                 list.add(getGameMode());
-                list.add(getTouch());
+                list.add(getConnectMul());
                 list.add(getEarDetection());
+                list.add(getAudioLdac());
+                list.add(getDingLevel());
+                list.add(getKey());
+                list.add(getTouch());
+                list.add(getAncLevel());
+                list.add(getAncTransLevel());
+                list.add(getAncList());
+                list.add(getVersion());
                 break;
             default:
                 break;
@@ -449,8 +480,8 @@ public final class ProtocolCodec {
                 return null;
             }
             case ZT: {
-                if ("hifi".equals(key)) return hex("08EE00000002810B000185");
-                if ("pop".equals(key)) return hex("08EE00000002810B000084");
+                if ("hifi".equals(key)) return hex("08EE00000002810B000084");
+                if ("pop".equals(key)) return hex("08EE00000002810B000185");
                 if ("rock".equals(key)) return hex("08EE00000002810B000286");
                 if ("light".equals(key)) return hex("08EE00000002810B000387");
                 return null;

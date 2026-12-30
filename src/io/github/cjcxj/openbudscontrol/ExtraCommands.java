@@ -71,6 +71,8 @@ final class ExtraCommands {
         gestures = actions.length == 0 ? 0 : (actions == AMBER || "joy".equals(model) ? 3 : 4);
         Arrays.fill(touch, -1);
         Arrays.fill(tap, -1);
+        // ZT does not report the voice language reliably; default to Chinese.
+        if (profile == Profile.ZT && supports(Option.LANGUAGE)) values.put(Option.LANGUAGE, 0);
     }
 
     int[] actionCodes() {
@@ -172,6 +174,11 @@ final class ExtraCommands {
 
     int first(Option option) { return option == Option.DING && profile != Profile.RSV2 ? 1 : 0; }
     int value(Option option) { return values.getOrDefault(option, -1); }
+
+    void remember(Option option, int choice) {
+        if (!supports(option) || choice < first(option) || choice >= option.labels.length) return;
+        values.put(option, choice);
+    }
 
     byte[] set(Option option, int choice) {
         if (!supports(option) || choice < first(option) || choice >= option.labels.length) return null;

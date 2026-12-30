@@ -93,9 +93,10 @@ final class DeviceOptions {
         if (commands.hasCycle) cycle = rowValue(gestures, "降噪触控轮换", this::chooseCycle);
         if (commands.codec.profile() == ProtocolCodec.Profile.RSV2 || commands.codec.profile() == ProtocolCodec.Profile.RS) {
             add(gestures, button(a, "重新读取耳机设置", v -> transmit(commands.codec.getInfo(), "读取耳机设置")), 12);
+        } else if (commands.codec.profile() == ProtocolCodec.Profile.ZT) {
+            add(gestures, button(a, "重新读取耳机设置", v -> transmitAll(commands.codec.initQueries(), "读取耳机设置")), 12);
         } else {
-            add(gestures, button(a,"重新读取耳机设置",v->transmit(commands.codec.profile()==ProtocolCodec.Profile.F8?
-                    ProtocolCodec.hex("02 27 01 00 01 05"):ExtraCommands.zt(4,1),"读取按键映射")),12);
+            add(gestures, button(a,"重新读取耳机设置",v->transmit(ProtocolCodec.hex("02 27 01 00 01 05"),"读取按键映射")),12);
         }
         tapCard = group("轻拍映射");
         gestureRows(tapCard, true);
@@ -234,7 +235,14 @@ final class DeviceOptions {
         int first = commands.first(option);
         String[] labels = java.util.Arrays.copyOfRange(option.labels, first, option.labels.length);
         choose(option.title, labels, Math.max(-1, commands.value(option) - first),
-                i -> transmit(commands.set(option, i + first), option.title + " · " + labels[i]));
+                i -> {
+                    int choice = i + first;
+                    transmit(commands.set(option, choice), option.title + " · " + labels[i]);
+                    if (option == Option.LANGUAGE && commands.codec.profile() == ProtocolCodec.Profile.ZT) {
+                        commands.remember(option, choice);
+                        showValues();
+                    }
+                });
     }
 
     private void chooseCycle() {
@@ -282,6 +290,25 @@ final class DeviceOptions {
             toast(description + "，请以耳机反馈为准");
         } catch (RuntimeException e) {
             toast("发送失败，请检查连接后重试");
+        }
+    }
+
+    private void transmitAll(java.util.List<byte[]> frames, String description) {
+        int sent = 0;
+        try {
+            for (byte[] frame : frames) {
+                if (frame == null) continue;
+                send.accept(frame, description);
+                sent++;
+            }
+        } catch (RuntimeException e) {
+            toast("发送失败，请检查连接后重试");
+            return;
+        }
+        if (sent == 0) {
+            toast("当前耳机不支持此设置，请检查连接后重试");
+        } else {
+            toast(description + "，请以耳机反馈为准");
         }
     }
 

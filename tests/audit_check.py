@@ -43,8 +43,17 @@ def zt_frame(group, op, payload):
     return bytes(b)
 
 
+def zt_report(group, op, payload):
+    total = 10 + len(payload)
+    b = bytearray([0x09, 0xFF, 0, 0, 1, group, op, total & 0xFF, (total >> 8) & 0xFF])
+    b += payload
+    b.append(sum(b) & 0xFF)
+    return bytes(b)
+
+
 GETTERS = ["getInfo", "getBattery", "getVersion", "getAnc", "getAncLevel", "getAudioLdac",
-           "getEq", "getGameMode", "getTouch", "getEarDetection", "getAncTransLevel", "getDingLevel"]
+           "getEq", "getGameMode", "getTouch", "getEarDetection", "getAncTransLevel", "getDingLevel",
+           "getConnectMul", "getAncList", "getKey"]
 
 EXP = {}
 
@@ -178,8 +187,13 @@ zt["getEq"] = hx("08 EE 00 00 00 02 01 0A 00 03")
 zt["getGameMode"] = hx("08 EE 00 00 00 06 03 0A 00 09")
 zt["getTouch"] = hx("08 EE 00 00 00 0A 01 0A 00 0B")
 zt["getEarDetection"] = hx("08 EE 00 00 00 0C 01 0A 00 0D")
-zt["getAncTransLevel"] = hx("08 EE 00 00 00 06 07 0A 00 0D")
-zt["getDingLevel"] = hx("08 EE 00 00 00 0E 06 0A 00 14")
+zt["getAncTransLevel"] = hx("08 EE 00 00 00 06 04 0A 00 0A")
+zt["getAncLevel"] = hx("08 EE 00 00 00 06 07 0A 00 0D")
+zt["getDingLevel"] = hx("08 EE 00 00 00 0E 03 0A 00 11")
+zt["getConnectMul"] = hx("08 EE 00 00 00 08 02 0A 00 0A")
+zt["getAudioLdac"] = hx("08 EE 00 00 00 08 01 0A 00 09")
+zt["getAncList"] = hx("08 EE 00 00 00 06 05 0A 00 0B")
+zt["getKey"] = hx("08 EE 00 00 00 04 01 0A 00 05")
 zt["setNoiseMode=anc"] = hx("08 EE 00 00 00 06 82 0E 00 01 00 00 00 8D")
 zt["setNoiseMode=normal"] = hx("08 EE 00 00 00 06 82 0E 00 00 01 00 00 8D")
 zt["setNoiseMode=trans"] = hx("08 EE 00 00 00 06 82 0E 00 00 00 00 01 8D")
@@ -187,8 +201,8 @@ zt["setNoiseMode=wind"] = hx("08 EE 00 00 00 06 82 0E 00 00 00 01 00 8D")
 zt["setCodec=aac"] = None
 zt["setCodec=ldac"] = hx("08 EE 00 00 00 08 81 0B 00 01 8B")
 zt["setCodec=lhdc"] = hx("08 EE 00 00 00 08 81 0B 00 02 8C")
-zt["setEq=hifi"] = hx("08 EE 00 00 00 02 81 0B 00 01 85")
-zt["setEq=pop"] = hx("08 EE 00 00 00 02 81 0B 00 00 84")
+zt["setEq=hifi"] = hx("08 EE 00 00 00 02 81 0B 00 00 84")
+zt["setEq=pop"] = hx("08 EE 00 00 00 02 81 0B 00 01 85")
 zt["setEq=rock"] = hx("08 EE 00 00 00 02 81 0B 00 02 86")
 zt["setEq=light"] = hx("08 EE 00 00 00 02 81 0B 00 03 87")
 zt["setGame=on"] = hx("08 EE 00 00 00 06 83 0B 00 00 8A")
@@ -265,10 +279,11 @@ assert v2(V2_INFO, 0) == hx("FF 00 1E FA 01 07 08 09 0C 0D 0E 12 2A 2B 2C 2D 2E 
 f8_frame = bytes.fromhex("00 27 01 00 01 01 00 C5 3D 19")
 add("F8", "f8_battery_split", f8_frame[:1], f8_frame[1:])
 
-# ZT 0101 battery, then garbage 00 + split 08 header of a 0103 single-battery frame.
-zt_0101 = zt_frame(0x01, 0x01, bytes([0x00, 0x00, 0x41, 0x3D, 0x01, 0x00, 0x19]))
-zt_0103 = zt_frame(0x01, 0x03, bytes([0x28]))
-add("ZT", "zt_0101_then_0103_split", zt_0101 + bytes.fromhex("00 08"), zt_0103[1:])
+# ZT 0101 battery (real report header 09 FF 00 00 01), then garbage 00 + split 09
+# header of a 0103 single-battery frame.
+zt_0101 = zt_report(0x01, 0x01, bytes([0x00, 0x00, 0x41, 0x3D, 0x01, 0x00, 0x19]))
+zt_0103 = zt_report(0x01, 0x03, bytes([0x28]))
+add("ZT", "zt_0101_then_0103_split", zt_0101 + bytes.fromhex("00 09"), zt_0103[1:])
 
 # ZT frame with a broken checksum must be dropped.
 bad = bytearray(zt_0101)
@@ -370,7 +385,7 @@ PARSE_EXP = {
     ("RSV2", "v2_large"): ({}, 5),
     ("RSV2", "v2_large_split"): ({}, 5),
     ("F8", "f8_battery_split"): (dict(left="69", right="61", case="25", lc="true", rc="false"), 1),
-    ("ZT", "zt_0101_then_0103_split"): (dict(left="65", right="61", case="40", lc="false", rc="false"), 2),
+    ("ZT", "zt_0101_then_0103_split"): (dict(left="-1", right="-1", case="40", lc="false", rc="false"), 2),
     ("ZT", "zt_bad_checksum"): ({}, 0),
 }
 PARSE_EXP[("RS", "rs_battery")][0].update(left="64", right="61", case="0", lc="false", rc="false")

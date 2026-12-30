@@ -37,7 +37,15 @@ final class LegacyTest {
     }
 
     private static byte[] zt(int type, String data) {
-        byte[] frame = join(hex("08 EE 00 00 00 00 00 00 00"), hex(data), new byte[1]);
+        return ztFrame(hex("09 FF 00 00 01"), type, data);
+    }
+
+    private static byte[] ztApp(int type, String data) {
+        return ztFrame(hex("08 EE 00 00 00"), type, data);
+    }
+
+    private static byte[] ztFrame(byte[] header, int type, String data) {
+        byte[] frame = join(header, new byte[4], hex(data), new byte[1]);
         frame[5] = (byte) (type >> 8);
         frame[6] = (byte) type;
         frame[7] = (byte) frame.length;
@@ -76,24 +84,31 @@ final class LegacyTest {
         expect(st.leftCharging && !st.rightCharging, true, "F8 charging");
         st.reset();
         out.clear();
-        byte[] chunk = join(ZT_BATTERY, hex("00 08"));
+        byte[] chunk = join(ZT_BATTERY, hex("00 09"));
         int used = LegacyReceiver.zt(chunk, st, out);
-        expect(used, chunk.length - 1, "ZT tail");
+        expect(used, chunk.length - 1, "ZT tail 09 retained");
         expect(st.leftCharging && !st.rightCharging, true, "ZT charging");
         expect(st.caseBattery, 25, "ZT case");
         byte[] next = join(Arrays.copyOfRange(chunk, used, chunk.length), Arrays.copyOfRange(ZT_SINGLE, 1, ZT_SINGLE.length));
         expect(LegacyReceiver.zt(next, st, out), next.length, "ZT single size");
-        expect(st.left, 65, "ZT preserved left");
-        expect(st.right, 61, "ZT preserved right");
+        expect(st.left, -1, "ZT single clears left");
+        expect(st.right, -1, "ZT single clears right");
         expect(st.caseBattery, 40, "ZT single");
         expect(st.leftCharging || st.rightCharging, false, "ZT reset charging");
         expect(out.size(), 2, "ZT audit messages");
+        byte[] app = join(ztApp(0x0101, "00 00 41 3D 01 00 19"), hex("00 08"));
+        out.clear();
+        expect(LegacyReceiver.zt(app, st, out), app.length - 1, "ZT app header and tail 08 retained");
+        expect(st.left, 65, "ZT app left");
+        expect(st.right, 61, "ZT app right");
+        expect(st.caseBattery, 25, "ZT app case");
+        expect(st.leftCharging && !st.rightCharging, true, "ZT app charging");
         byte[] bad = ZT_BATTERY.clone();
         bad[bad.length - 1] ^= 1;
         out.clear();
         expect(LegacyReceiver.zt(bad, st, out), bad.length, "ZT discard bad checksum");
         expect(out.size(), 0, "no bad checksum message");
-        expect(st.caseBattery, 40, "bad checksum keeps previous state");
+        expect(st.caseBattery, 25, "bad checksum keeps previous state");
     }
 
     private static void f8Reports() {
@@ -154,7 +169,7 @@ final class LegacyTest {
         byte[] version = zt(0x0d01, "31 32 33 00");
         splits(LegacyReceiver::zt, version, "ZT firmware");
         byte[] stream = join(version, zt(0x0201, "A0"), zt(0x0603, "10"), zt(0x0a01, "01"),
-                zt(0x0c01, "00"), zt(0x0801, "12"), zt(0x0802, "01"), zt(0x0607, "00"),
+                zt(0x0c01, "00"), zt(0x0801, "02"), zt(0x0802, "01"), zt(0x0607, "00"),
                 zt(0x0604, "02"), zt(0x0e03, "13"), zt(0x0602, "01 00 00 00"));
         expect(LegacyReceiver.zt(stream, st, out), stream.length, "ZT concatenation");
         expect(out.size(), 11, "ZT one message per report");
@@ -174,12 +189,33 @@ final class LegacyTest {
         expect(st.mode, "wind", "ZT original mode suffix");
         LegacyReceiver.zt(zt(0x0801, "03"), st, out);
         expect(st.codec, "LDAC+LHDC", "ZT combined audio mode");
+        LegacyReceiver.zt(zt(0x0801, "12"), st, out);
+        expect(st.codec, "LDAC+LHDC", "ZT 0801 uses full byte");
+        LegacyReceiver.zt(zt(0x0801, "00"), st, out);
+        expect(st.codec, "aac", "ZT AAC/SBC");
+        LegacyReceiver.zt(zt(0x0801, "01"), st, out);
+        expect(st.codec, "ldac", "ZT LDAC");
         LegacyReceiver.zt(zt(0x0e06, "12"), st, out);
         expect(st.dingLevel, 2, "ZT 0E06 0B00 low");
         LegacyReceiver.zt(zt(0x0e06, "12 00"), st, out);
         expect(st.dingLevel, 18, "ZT 0E06 long full byte");
         LegacyReceiver.zt(join(zt(0x0d01, "01 01 09"), zt(0x0d01, "01 02 08")), st, out);
         expect(st.version, "119", "lower version from paired reports");
+        LegacyReceiver.zt(zt(0x0101, "00 00 00 65 01 00 FF"), st, out);
+        expect(st.left, -1, "ZT 0101 rejects zero battery");
+        expect(st.right, -1, "ZT 0101 rejects out-of-range battery");
+        expect(st.caseBattery, -1, "ZT 0101 maps 0xFF case battery to -1");
+        expect(st.leftCharging && !st.rightCharging, true, "ZT 0101 keeps charging flags");
+        LegacyReceiver.zt(zt(0x0101, "00 00 64 01 00 01 64"), st, out);
+        expect(st.left, 100, "ZT 0101 left boundary");
+        expect(st.right, 1, "ZT 0101 right boundary");
+        expect(st.caseBattery, 100, "ZT 0101 case boundary");
+        LegacyReceiver.zt(zt(0x0101, "00 00 50 32 00 00 32"), st, out);
+        expect(st.caseBattery, 100, "ZT 0101 keeps case when not charging");
+        LegacyReceiver.zt(zt(0x0101, "00 00 50 32 01 00 00"), st, out);
+        expect(st.caseBattery, -1, "ZT 0101 invalid case while charging");
+        LegacyReceiver.zt(zt(0x0101, "00 00 50 32 01 00 FF"), st, out);
+        expect(st.caseBattery, -1, "ZT 0101 0xFF case keeps previous");
         String[] flags = {"00 01 00 00", "00 00 00 01", "00 00 01 00", "02 00 00 00", "01 01 00 00"};
         String[] modes = {"normal", "trans", "wind", "auto", "auto"};
         for (int i = 0; i < flags.length; i++) {
@@ -227,8 +263,12 @@ final class LegacyTest {
         parser.feed(join(zt(0x0401,"05 01 02 07 05 00 03 07"),zt(0x0605,"01 00 01 01")),st);
         expect(Arrays.toString(st.gestures),"[5, 1, 2, 7, 5, 0, 3, 7]","ZT gesture order");
         expect(st.rotationMask,13,"ZT cycle");
+        parser.feed(zt(0x0605,"11 20 01 00"),st);
+        expect(st.rotationMask,5,"ZT cycle ignores high nibble");
+        parser.feed(zt(0x0605,"11 20 01 00 FF"),st);
+        expect(st.rotationMask,5,"ZT cycle accepts n>4 and ignores extra byte");
         parser.feed(join(zt(0x0401,"00"),zt(0x0605,"00 00 00 02")),st);
-        expect(st.rotationMask,13,"invalid rotation ignored");
+        expect(st.rotationMask,5,"invalid rotation ignored");
         expect(st.gestures[0],5,"truncated keys ignored");
     }
 

@@ -52,7 +52,7 @@ Controls are shown according to the model. Matching a protocol family does not m
 
 See the [validation record](docs/VALIDATION.md) and [official-app audio-switch investigation](docs/AUDIO_SWITCH.md). The investigation document is in Chinese.
 
-Version **2.1.2** keeps the unified **OpenBuds Control** name, package `io.github.cjcxj.openbudscontrol` and APK filename `openbuds-control.apk`. It differs from both the official app (`cn.lightyeartech.android`) and the earlier 2.0.0 package (`com.lightyear.nativecontrol`). Installing a new version does not overwrite the 2.0.0 package or automatically migrate its private data such as nicknames, colors, history or recordings; note those settings before uninstalling the older version if you need them.
+Version **2.1.3** keeps the unified **OpenBuds Control** name, package `io.github.cjcxj.openbudscontrol` and APK filename `openbuds-control.apk`. Version 2.1.3 fixes parsing of the StarRing Ultra 2026 (ZT) report header `09 FF 00 00 01` and aligns ZT initial queries, EQ mapping and full re-read with official 3.2.1, so battery, noise mode, audio codec, EQ, levels, touch mappings, prompt tone and multipoint state are reported normally. It differs from both the official app (`cn.lightyeartech.android`) and the earlier 2.0.0 package (`com.lightyear.nativecontrol`). Installing a new version does not overwrite the 2.0.0 package or automatically migrate its private data such as nicknames, colors, history or recordings; note those settings before uninstalling the older version if you need them.
 
 ## Getting started
 
