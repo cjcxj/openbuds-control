@@ -52,7 +52,7 @@ Controls are shown according to the model. Matching a protocol family does not m
 
 See the [validation record](docs/VALIDATION.md) and [official-app audio-switch investigation](docs/AUDIO_SWITCH.md). The investigation document is in Chinese.
 
-Version **2.1.3** keeps the unified **OpenBuds Control** name, package `io.github.cjcxj.openbudscontrol` and APK filename `openbuds-control.apk`. Version 2.1.3 fixes parsing of the StarRing Ultra 2026 (ZT) report header `09 FF 00 00 01` and aligns ZT initial queries, EQ mapping and full re-read with official 3.2.1, so battery, noise mode, audio codec, EQ, levels, touch mappings, prompt tone and multipoint state are reported normally. It differs from both the official app (`cn.lightyeartech.android`) and the earlier 2.0.0 package (`com.lightyear.nativecontrol`). Installing a new version does not overwrite the 2.0.0 package or automatically migrate its private data such as nicknames, colors, history or recordings; note those settings before uninstalling the older version if you need them.
+Version **2.1.3** keeps the unified **OpenBuds Control** name and package `io.github.cjcxj.openbudscontrol`; release asset filenames include the version, currently `openbuds-control-2.1.3.apk`, `openbuds-control-2.1.3.apk.sha256` and `openbuds-control-2.1.3-source.zip`. Version 2.1.3 fixes parsing of the StarRing Ultra 2026 (ZT) report header `09 FF 00 00 01` and aligns ZT initial queries, EQ mapping and full re-read with official 3.2.1, so battery, noise mode, audio codec, EQ, levels, touch mappings, prompt tone and multipoint state are reported normally. It differs from both the official app (`cn.lightyeartech.android`) and the earlier 2.0.0 package (`com.lightyear.nativecontrol`). Installing a new version does not overwrite the 2.0.0 package or automatically migrate its private data such as nicknames, colors, history or recordings; note those settings before uninstalling the older version if you need them.
 
 ## Getting started
 
@@ -71,13 +71,13 @@ Requirements: Windows PowerShell, a JDK (21 recommended; Java sources target `--
 Set `JAVA_HOME` to your JDK directory and `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to your Android SDK directory. `build.ps1` also accepts `-SdkRoot`, `-JdkHome` and `-PythonPath` overrides. No vendor APK or SDK is required to build.
 
 ```powershell
-# Build the signed APK at out/openbuds-control.apk
+# Build the signed APK at out/openbuds-control-2.1.3.apk (filename follows the version)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 # Run eight offline Java test groups and the protocol audit
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run.ps1
 
-# Verify tracked sources and generate out/openbuds-control-source.zip
+# Verify tracked sources and generate out/openbuds-control-2.1.3-source.zip (filename follows the version)
 python .\tools\package_release.py
 ```
 

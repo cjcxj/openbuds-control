@@ -20,8 +20,6 @@ from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-APK_REL = Path("out/openbuds-control.apk")
-ARCHIVE_REL = Path("out/openbuds-control-source.zip")
 
 EXPECTED_PACKAGE = "io.github.cjcxj.openbudscontrol"
 ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
@@ -103,6 +101,30 @@ PERMISSION_TOKEN_RE = re.compile(r"android\.permission\.[A-Z0-9_]+")
 
 class ReleaseError(RuntimeError):
     """A deterministic release verification failure."""
+
+
+def read_version_name(root: Path) -> str:
+    """Read the default VersionName from build.ps1 so release paths stay in sync."""
+    build_script = root / "build.ps1"
+    try:
+        text = build_script.read_text("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ReleaseError("Unable to read build.ps1 to determine the release version.") from exc
+    match = re.search(r"\[string\]\s*\$VersionName\s*=\s*['\"]([^'\"]+)['\"]", text)
+    if not match:
+        raise ReleaseError("Could not parse the default [string]$VersionName from build.ps1.")
+    version = match.group(1).strip()
+    if not version or not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z._+-]*", version):
+        raise ReleaseError(f"Invalid VersionName parsed from build.ps1: {version!r}")
+    return version
+
+
+def release_paths(root: Path) -> tuple[str, Path, Path, Path]:
+    version = read_version_name(root)
+    apk_rel = Path(f"out/openbuds-control-{version}.apk")
+    checksum_rel = apk_rel.parent / (apk_rel.name + ".sha256")
+    archive_rel = Path(f"out/openbuds-control-{version}-source.zip")
+    return version, apk_rel, checksum_rel, archive_rel
 
 
 def _sha256_file(path: Path) -> str:
@@ -402,14 +424,14 @@ def _extract_apk_strings(data: bytes) -> list[str]:
     return strings
 
 
-def verify_apk(root: Path) -> dict[str, object]:
-    apk = root / APK_REL
+def verify_apk(root: Path, apk_rel: Path, checksum_rel: Path) -> dict[str, object]:
+    apk = root / apk_rel
     if not apk.is_file():
-        raise ReleaseError("APK not found: out/openbuds-control.apk (build it before packaging).")
+        raise ReleaseError(f"APK not found: {apk_rel.as_posix()} (build it before packaging).")
     digest = _sha256_file(apk)
     sidecar = apk.parent / (apk.name + ".sha256")
     if not sidecar.is_file():
-        raise ReleaseError("Missing APK checksum file: out/openbuds-control.apk.sha256")
+        raise ReleaseError(f"Missing APK checksum file: {checksum_rel.as_posix()}")
     try:
         lines = [line.strip() for line in sidecar.read_text("utf-8-sig").splitlines() if line.strip()]
     except (OSError, UnicodeDecodeError) as exc:
@@ -422,7 +444,7 @@ def verify_apk(root: Path) -> dict[str, object]:
     if len(parts) == 2 and Path(parts[1].lstrip("*")).name != apk.name:
         raise ReleaseError("APK checksum file names a different file.")
     if parts[0].lower() != digest:
-        raise ReleaseError("APK SHA-256 does not match out/openbuds-control.apk.sha256.")
+        raise ReleaseError(f"APK SHA-256 does not match {checksum_rel.as_posix()}.")
 
     try:
         with ZipFile(apk) as archive:
@@ -544,10 +566,10 @@ def verify_source_archive(archive_path: Path, root: Path, files: list[str]) -> N
         raise ReleaseError("Source archive verification failed: invalid or unreadable ZIP file.") from exc
 
 
-def write_source_archive(root: Path, files: list[str]) -> dict[str, object]:
+def write_source_archive(root: Path, files: list[str], archive_rel: Path) -> dict[str, object]:
     out_dir = root / "out"
     out_dir.mkdir(parents=True, exist_ok=True)
-    output = root / ARCHIVE_REL
+    output = root / archive_rel
     temp = out_dir / (output.name + ".tmp")
     try:
         with ZipFile(temp, "w", ZIP_DEFLATED) as archive:
@@ -569,25 +591,27 @@ def package(root: Path = ROOT, check_only: bool = False) -> dict[str, object]:
     if not __debug__ or sys.flags.optimize:
         raise ReleaseError("Refusing to run under Python -O: integrity checks require assertion-enabled mode.")
     root = Path(root).resolve()
+    version, apk_rel, checksum_rel, archive_rel = release_paths(root)
     files = tracked_source_files(root)
     verify_manifest(root)
     verify_license(root)
     verify_readme(root)
     scan_private_content(root, files)
     verify_markdown_links(root, files)
-    apk = verify_apk(root)
+    apk = verify_apk(root, apk_rel, checksum_rel)
     production_sources = sum(name.startswith("src/") and name.endswith(".java") for name in files)
+    print(f"Release version: {version}")
     print(f"Tracked files: {len(files)} (production Java sources: {production_sources})")
     print(
-        f"APK: {APK_REL.as_posix()} entries={apk['entries']} dex={apk['dex']} "
+        f"APK: {apk_rel.as_posix()} entries={apk['entries']} dex={apk['dex']} "
         f"size={apk['size']} bytes sha256={apk['sha256']}"
     )
-    print("APK checksum: out/openbuds-control.apk.sha256 verified")
+    print(f"APK checksum: {checksum_rel.as_posix()} verified")
     if check_only:
-        print("Check-only: all checks passed; out/openbuds-control-source.zip was not written.")
+        print(f"Check-only: all checks passed; {archive_rel.as_posix()} was not written.")
         return {"check_only": True, "files": len(files), "apk_sha256": apk["sha256"]}
-    stats = write_source_archive(root, files)
-    print(f"Source archive: {ARCHIVE_REL.as_posix()}")
+    stats = write_source_archive(root, files, archive_rel)
+    print(f"Source archive: {archive_rel.as_posix()}")
     print(f"Files: {stats['count']}")
     print(f"Size: {stats['size']} bytes")
     print(f"SHA-256: {stats['sha256']}")
@@ -595,14 +619,17 @@ def package(root: Path = ROOT, check_only: bool = False) -> dict[str, object]:
             "sha256": stats["sha256"], "apk_sha256": apk["sha256"]}
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None, archive_rel: str | None = None) -> argparse.Namespace:
+    if archive_rel is None:
+        _, _, _, archive_rel_path = release_paths(ROOT)
+        archive_rel = archive_rel_path.as_posix()
     parser = argparse.ArgumentParser(
         description="Verify APK and package tracked OpenBuds Control sources (offline only)."
     )
     parser.add_argument(
         "--check-only",
         action="store_true",
-        help="Run every verification without writing out/openbuds-control-source.zip.",
+        help=f"Run every verification without writing {archive_rel}.",
     )
     return parser.parse_args(argv)
 
@@ -614,8 +641,9 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    args = parse_args(argv)
     try:
+        _, _, _, archive_rel = release_paths(ROOT)
+        args = parse_args(argv, archive_rel.as_posix())
         package(ROOT, check_only=args.check_only)
     except ReleaseError as exc:
         print(f"error: {exc}", file=sys.stderr)

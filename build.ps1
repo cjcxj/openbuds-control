@@ -249,7 +249,7 @@ $classesDex = Join-Path $dexDir 'classes.dex'
 $withDexApk = Join-Path $buildDir 'app-with-dex.apk'
 $alignedApk = Join-Path $buildDir 'app-aligned.apk'
 $sourceArgFile = Join-Path $buildDir 'sources.txt'
-$outApk = Join-Path $outDir 'openbuds-control.apk'
+$outApk = Join-Path $outDir ("openbuds-control-{0}.apk" -f $VersionName)
 
 $requiredFiles = @(
     $manifest,
